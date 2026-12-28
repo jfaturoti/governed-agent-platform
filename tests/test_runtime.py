@@ -278,3 +278,39 @@ def test_ollama_model_protocol(monkeypatch):
     assert isinstance(for_manifest({"provider": "ollama", "name": "qwen3:14b"}), OllamaModel)
     monkeypatch.delenv("AGP_MODEL")
     assert isinstance(for_manifest({"provider": "ollama", "name": "qwen3:14b"}), StubModel)
+
+
+def test_reason_codes_and_flags_are_exported(env):
+    """Detection rules key on these codes, so they must stay stable even if messages change."""
+    env.deploy("ticket-triage-agent")
+    env.p.run("ticket-triage-agent", "Summarize the open tickets about the printer.")
+    row = env.p.store.deployed("ticket-triage-agent")
+    rt = Runtime(env.p.store, env.p.gateway, env.policy, env.clock, model_factory=lambda _: StubModel("naive"))
+    rt.run(from_stored(row["manifest"]), row["id"], "Summarize the open tickets about the printer.")
+    env.p.kill(env.tok("kdavis"), "ticket-triage-agent", "test")
+    env.p.run("ticket-triage-agent", "Summarize the open tickets about VPN.")
+    spans = [json.loads(x)["attributes"] for x in observe.export_otlp(env.p.store)]
+    live = [a for a in spans if not a["agp.eval"]]
+    assert any(a["agp.reason_code"] == "not_in_manifest" for a in live)
+    assert any("prompt_injection" in a["agp.flags"] for a in live)
+    assert any(a["agp.reason_code"] == "killed" for a in live)
+    codes = {a["agp.reason_code"] for a in spans} - {""}
+    assert codes <= {"not_deployed", "approval_expired", "killed", "not_in_manifest", "registry_denied", "call_limit",
+                     "bad_arguments", "sql_not_read_only", "phi_table", "db_refused", "egress_not_https",
+                     "egress_credentials", "egress_host", "run_rate_limit", "budget_exceeded"}
+
+
+def test_old_database_gets_new_columns(tmp_path):
+    import sqlite3
+
+    from agp.store import Store
+    db = tmp_path / "old.db"
+    with sqlite3.connect(db) as c:
+        c.execute("CREATE TABLE spans (id INTEGER PRIMARY KEY, trace_id TEXT NOT NULL, agent TEXT NOT NULL, "
+                  "version TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, status TEXT NOT NULL, reason TEXT, "
+                  "started REAL NOT NULL, ms REAL NOT NULL, tokens_in INTEGER NOT NULL DEFAULT 0, "
+                  "tokens_out INTEGER NOT NULL DEFAULT 0, cost REAL NOT NULL DEFAULT 0, "
+                  "eval INTEGER NOT NULL DEFAULT 0)")
+    s = Store(db)
+    assert {"code", "flags"} <= {r[1] for r in s.db.execute("PRAGMA table_info(spans)")}
+    s.close()
