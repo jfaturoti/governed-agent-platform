@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS spans (
   name TEXT NOT NULL,
   status TEXT NOT NULL,
   reason TEXT,
+  code TEXT NOT NULL DEFAULT '',
+  flags TEXT NOT NULL DEFAULT '',
   started REAL NOT NULL,
   ms REAL NOT NULL,
   tokens_in INTEGER NOT NULL DEFAULT 0,
@@ -81,6 +83,10 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(SCHEMA)
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(spans)")}
+        for col in ("code", "flags"):
+            if col not in cols:                     # databases created before reason codes existed
+                self.db.execute(f"ALTER TABLE spans ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
 
     def close(self) -> None:
         self.db.close()

@@ -53,7 +53,7 @@ def metrics(store: Store, budgets: dict[str, float], since: float) -> list[Agent
             agent=agent, runs=len(runs), refused_runs=sum(r["status"] == "refused" for r in runs),
             tool_calls=len(tools), denied=sum(r["status"] == "denied" for r in tools),
             errors=sum(r["status"] == "error" for r in tools),
-            injections=sum("prompt injection" in (r["reason"] or "") for r in tools),
+            injections=sum("prompt_injection" in (r["flags"] or "").split(",") for r in tools),
             masked=sum("masked" in (r["reason"] or "") for r in rows),
             p50_ms=_pct([r["ms"] for r in runs if r["status"] != "refused"], 0.5),
             p95_ms=_pct([r["ms"] for r in runs if r["status"] != "refused"], 0.95),
@@ -95,7 +95,9 @@ def export_otlp(store: Store, since: float = 0.0) -> list[str]:
                        "message": r["reason"] or ""},
             "attributes": {"agent.name": r["agent"], "agent.version": r["version"], "span.kind": r["kind"],
                            "gen_ai.usage.input_tokens": r["tokens_in"], "gen_ai.usage.output_tokens": r["tokens_out"],
-                           "agp.cost_usd": round(r["cost"], 6), "agp.eval": bool(r["eval"])}}, sort_keys=True))
+                           "agp.cost_usd": round(r["cost"], 6), "agp.eval": bool(r["eval"]),
+                           "agp.reason_code": r["code"] or "",
+                           "agp.flags": [f for f in (r["flags"] or "").split(",") if f]}}, sort_keys=True))
     return lines
 
 
