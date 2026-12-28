@@ -1,0 +1,12 @@
+{
+  "_comment": "Made-up people for the lab's stand-in identity provider. A real deployment reads roles and teams from the IdP's signed tokens; this file is only used by `agp token`.",
+  "users": {
+    "ksmith":  {"roles": ["developer"],                 "teams": ["data-platform", "service-desk"]},
+    "rchen":   {"roles": ["approver"],                  "teams": ["data-platform"]},
+    "alee":    {"roles": ["developer", "approver"],     "teams": ["data-platform"]},
+    "jsmith":  {"roles": ["approver"],                  "teams": ["service-desk"]},
+    "kdavis":  {"roles": ["security"],                  "teams": ["security"]},
+    "tnguyen": {"roles": ["security"],                  "teams": ["security"]},
+    "opsadmin": {"roles": ["platform-admin"],           "teams": ["platform"]}
+  }
+}

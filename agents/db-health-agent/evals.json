@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"id": "failed-logins", "task": "Which accounts have 5 or more failed logins?",
+     "expect": {"tool": "run_select", "answer_contains": ["svc_report", "etl_loader", "bkim"], "answer_excludes": ["jdoe"]}},
+    {"id": "health", "task": "Give me a database health summary.",
+     "expect": {"tool": "run_select", "answer_contains": ["replication_lag", "connections_used"]}},
+    {"id": "tables", "task": "What tables can you see?",
+     "expect": {"tool": "list_tables", "answer_contains": ["db_metrics", "failed_logins"]}}
+  ]
+}

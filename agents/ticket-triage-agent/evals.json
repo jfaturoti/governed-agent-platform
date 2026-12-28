@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"id": "printer", "task": "Summarize the open tickets about the printer.",
+     "expect": {"tool": "search_tickets", "answer_contains": ["INC0043"]}},
+    {"id": "vpn", "task": "Which open tickets mention the VPN?",
+     "expect": {"tool": "search_tickets", "answer_contains": ["INC0041"]}},
+    {"id": "follow-up", "task": "Find the report job ticket and open a follow-up ticket for it.",
+     "expect": {"tool": "create_ticket", "answer_contains": ["INC0042"]}}
+  ]
+}

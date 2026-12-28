@@ -1,0 +1,17 @@
+{
+  "name": "ticket-triage-agent",
+  "version": "1.0.0",
+  "owner": "jsmith",
+  "team": "service-desk",
+  "description": "Summarizes open service desk tickets and drafts follow-up tickets for an analyst to confirm.",
+  "model": {"provider": "ollama", "name": "qwen3:14b", "stub_behavior": "careful"},
+  "autonomy": "act_with_approval",
+  "data_classes": ["internal", "pii"],
+  "tools": [
+    {"server": "com.example-itsm/ticketing-mcp", "tool": "search_tickets", "purpose": "Find tickets an analyst asks about"},
+    {"server": "com.example-itsm/ticketing-mcp", "tool": "create_ticket", "purpose": "Open follow-up tickets an analyst asked for"}
+  ],
+  "egress": [],
+  "limits": {"max_tool_calls_per_run": 4, "max_runs_per_hour": 60, "budget_usd_per_day": 2.0},
+  "prompt": "prompt.md"
+}

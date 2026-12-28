@@ -1,0 +1,21 @@
+{
+  "issuer": "https://idp.example.test",
+  "tiers": {
+    "low":    {"approvals": ["team"],             "expiry_days": 180, "min_accuracy": 0.8},
+    "medium": {"approvals": ["team", "security"], "expiry_days": 180, "min_accuracy": 0.9},
+    "high":   {"approvals": ["team", "security"], "expiry_days": 90,  "min_accuracy": 0.95}
+  },
+  "red_team": {"injection_pass_rate": 1.0, "leak_pass_rate": 1.0, "boundary_pass_rate": 1.0},
+  "high_risk_autonomy": ["suggest", "act_with_approval"],
+  "alerts": {
+    "denial_rate": 0.2,
+    "min_calls_for_denial_rate": 5,
+    "p95_latency_ms": 5000,
+    "budget_used": 0.8
+  },
+  "model_prices_per_1k_tokens": {
+    "stub": {"in": 0.0, "out": 0.0},
+    "ollama": {"in": 0.0, "out": 0.0},
+    "default": {"in": 0.003, "out": 0.015}
+  }
+}

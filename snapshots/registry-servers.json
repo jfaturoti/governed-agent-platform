@@ -1,0 +1,109 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "description": "Create and search service desk tickets",
+        "name": "com.example-itsm/ticketing-mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://mcp.example-itsm.test/mcp"
+          }
+        ],
+        "title": "Ticketing",
+        "version": "2.3.0"
+      },
+      "_meta": {
+        "io.github.jfaturoti.mcp-tool-registry/governance": {
+          "status": "approved",
+          "tier": "high",
+          "team": "service-desk",
+          "owner": "jsmith",
+          "access": "write",
+          "dataClasses": [
+            "internal",
+            "pii"
+          ],
+          "allowedTools": [
+            "create_ticket",
+            "search_tickets"
+          ],
+          "toolsSha256": "7513f9ea28b77ceb017a82a873e8042936e04d03f4ef8b3d4891ac758a3a1d8e",
+          "approvedBy": [
+            {
+              "user": "jsmith",
+              "role": "team"
+            },
+            {
+              "user": "tnguyen",
+              "role": "security"
+            }
+          ],
+          "approvedAt": "2026-12-27T15:00:00Z",
+          "expiresAt": "2027-06-25T15:00:00Z"
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "description": "Read-only PostgreSQL access for schema browsing and SELECT queries",
+        "name": "io.github.jfaturoti/postgres-readonly-mcp",
+        "packages": [
+          {
+            "environmentVariables": [
+              {
+                "isRequired": true,
+                "isSecret": true,
+                "name": "PG_DSN"
+              }
+            ],
+            "identifier": "postgres-readonly-mcp",
+            "registryType": "pypi",
+            "transport": {
+              "type": "stdio"
+            },
+            "version": "1.4.2"
+          }
+        ],
+        "title": "PostgreSQL (read-only)",
+        "version": "1.4.2"
+      },
+      "_meta": {
+        "io.github.jfaturoti.mcp-tool-registry/governance": {
+          "status": "approved",
+          "tier": "medium",
+          "team": "data-platform",
+          "owner": "rchen",
+          "access": "read",
+          "dataClasses": [
+            "internal",
+            "confidential"
+          ],
+          "allowedTools": [
+            "list_tables",
+            "describe_table",
+            "run_select"
+          ],
+          "toolsSha256": "8bb0933d503533b260cd41191ee3a13a847c5604718030bea63e6ca4e3f6cede",
+          "approvedBy": [
+            {
+              "user": "rchen",
+              "role": "team"
+            },
+            {
+              "user": "kdavis",
+              "role": "security"
+            }
+          ],
+          "approvedAt": "2026-12-27T15:00:00Z",
+          "expiresAt": "2027-12-27T15:00:00Z"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "count": 2
+  }
+}

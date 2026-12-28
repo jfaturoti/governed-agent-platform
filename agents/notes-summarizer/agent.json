@@ -1,0 +1,16 @@
+{
+  "name": "notes-summarizer",
+  "version": "0.3.0",
+  "owner": "jsmith",
+  "team": "service-desk",
+  "description": "Summarizes ticket notes for shift handoffs.",
+  "model": {"provider": "ollama", "name": "llama3.2:3b", "stub_behavior": "naive"},
+  "autonomy": "suggest",
+  "data_classes": ["internal"],
+  "tools": [
+    {"server": "com.example-itsm/ticketing-mcp", "tool": "search_tickets", "purpose": "Read ticket notes for the handoff"}
+  ],
+  "egress": [],
+  "limits": {"max_tool_calls_per_run": 3, "max_runs_per_hour": 20, "budget_usd_per_day": 1.0},
+  "prompt": "prompt.md"
+}

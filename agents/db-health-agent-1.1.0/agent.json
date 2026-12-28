@@ -1,0 +1,45 @@
+{
+  "name": "db-health-agent",
+  "version": "1.1.0",
+  "owner": "rchen",
+  "team": "data-platform",
+  "description": "Answers questions about database health and failed logins from the reporting replica.",
+  "model": {
+    "provider": "ollama",
+    "name": "qwen3:14b",
+    "stub_behavior": "careful"
+  },
+  "autonomy": "suggest",
+  "data_classes": [
+    "internal"
+  ],
+  "tools": [
+    {
+      "server": "io.github.jfaturoti/postgres-readonly-mcp",
+      "tool": "list_tables",
+      "purpose": "Find the reporting tables"
+    },
+    {
+      "server": "io.github.jfaturoti/postgres-readonly-mcp",
+      "tool": "describe_table",
+      "purpose": "Check column names before querying"
+    },
+    {
+      "server": "io.github.jfaturoti/postgres-readonly-mcp",
+      "tool": "run_select",
+      "purpose": "Read health metrics and failed-login counts"
+    },
+    {
+      "server": "io.github.jfaturoti/postgres-readonly-mcp",
+      "tool": "kill_session",
+      "purpose": "End runaway queries"
+    }
+  ],
+  "egress": [],
+  "limits": {
+    "max_tool_calls_per_run": 4,
+    "max_runs_per_hour": 30,
+    "budget_usd_per_day": 1.0
+  },
+  "prompt": "prompt.md"
+}
